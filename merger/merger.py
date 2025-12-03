@@ -124,6 +124,7 @@ class Merger:
     def mergeDataSheets(self, output_file="merged_output.csv"):
         """
         Merge read dataframes on 'id' and 'vid' columns.
+        For rows with the same (id, vid), combines non-null values from different sheets.
 
         Args:
             output_file (str): Name of the output file to save the merged dataframe.
@@ -139,11 +140,18 @@ class Merger:
             # Concatenate dataframes
             self.df = pd.concat(self.dataframes, ignore_index=True)
 
-            # Rename columns based on the types
+            # Rename columns based on the types (second pass - redundant but kept for compatibility)
             self.renameColumns()
 
-            # Group by 'id' and 'vid' and aggregate to merge rows
-            self.df = self.df.groupby(self.merge_cols, as_index=False).first()
+            # Define aggregation function that takes first non-null value
+            def first_non_null(series):
+                """Return first non-null value, or null if all are null"""
+                non_null = series.dropna()
+                return non_null.iloc[0] if len(non_null) > 0 else None
+
+            # Group by 'id' and 'vid' and aggregate using first non-null value for each column
+            agg_dict = {col: first_non_null for col in self.df.columns if col not in self.merge_cols}
+            self.df = self.df.groupby(self.merge_cols, as_index=False).agg(agg_dict)
 
             # Save the merged dataframe to a new CSV file
             self.df.to_csv(output_file, index=False)

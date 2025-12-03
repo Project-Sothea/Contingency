@@ -6,9 +6,9 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
 import pandas as pd
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy import create_engine, text
 
 from columns import Types
-from sqlalchemy import create_engine
 from columns import CURRENT_DATABASE
 
 """
@@ -79,20 +79,66 @@ class Importer:
 
     def writeToDatabase(self, df: pd.DataFrame, table_name: str) -> None:
         """
-        Write DataFrame to database using SQLAlchemy session.
+        Write DataFrame to database using UPSERT (INSERT ... ON CONFLICT UPDATE).
+        Updates existing records if (id, vid) exists, otherwise inserts new records.
 
         :param df: DataFrame to write
         :param table_name: Name of the table
-        :param session: SQLAlchemy session
         """
+        if df.empty:
+            print(f"No data to write for table '{table_name}'.")
+            return
+
         try:
-            # Use pandas to_sql method with if_exists='append'
-            df.to_sql(table_name, self.session.bind, if_exists='append', index=False)
-            print(f"Data for table '{table_name}' has been written to the database.")
-            self.session.commit()
+            # Get column names (SQL names, not CSV names)
+            columns = df.columns.tolist()
+            
+            # Build the INSERT ... ON CONFLICT UPDATE statement
+            # Primary key is always (id, vid) for all tables
+            placeholders = ', '.join([f':{col}' for col in columns])
+            column_list = ', '.join(columns)
+            
+            # Build UPDATE clause: update all columns except id and vid
+            update_columns = [col for col in columns if col not in ['id', 'vid']]
+            update_clause = ', '.join([f'{col} = EXCLUDED.{col}' for col in update_columns])
+            
+            # Construct the UPSERT SQL statement
+            sql = f"""
+                INSERT INTO {table_name} ({column_list})
+                VALUES ({placeholders})
+                ON CONFLICT (id, vid) 
+                DO UPDATE SET {update_clause}
+            """
+            
+            # Execute for each row in a transaction
+            connection = self.engine.connect()
+            trans = connection.begin()
+            try:
+                for _, row in df.iterrows():
+                    # Convert row to dict, handling NaN values
+                    row_dict = {}
+                    for col in columns:
+                        value = row[col]
+                        # Convert pandas NaN/NaT to None (SQL NULL)
+                        if pd.isna(value):
+                            row_dict[col] = None
+                        else:
+                            row_dict[col] = value
+                    
+                    connection.execute(text(sql), row_dict)
+                
+                trans.commit()
+                print(f"Data for table '{table_name}' has been written/updated successfully ({len(df)} rows).")
+            except Exception as e:
+                trans.rollback()
+                raise
+            finally:
+                connection.close()
+                
         except Exception as e:
             self.session.rollback()
             print(f"Error writing to table '{table_name}': {e}")
+            raise
 
     def importToDatabase(self):
         """

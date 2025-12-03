@@ -1,4 +1,3 @@
-import glob
 import os
 
 import sys
@@ -16,8 +15,8 @@ from columns import DataType
 from columns import Types
 
 """
-Initialise an Excel workbook from the patientdata csv file with data validation rules, formatting, and dropdowns.
-Takes csv files from patientdata_file_path and types from types_file_path.
+Initialise an empty Excel workbook with data validation rules, formatting, and dropdowns.
+Generates an empty DataSheet.xlsx with column headers based on types.csv.
 Places generated DataSheet.xlsx in the same directory as the script.
 """
 class Initialiser:
@@ -49,47 +48,24 @@ class Initialiser:
 
     def readCSV(self):
         """
-        - Tries to find the latest backup CSV in self.csv_folder_path based on a naming convention.
-        - If no matching file is found, defaults to reading any CSV file in the directory.
-        - Reads the CSV file into a pandas DataFrame, renames its columns from CSV name -> DataSheet name,
-          and initializes the Excel workbook and worksheet.
+        - Generates an empty DataFrame with column headers based on types.csv
+        - Creates an empty Excel workbook with the correct column structure
+        - Initializes the Excel workbook and worksheet
         """
         try:
-            try:
-                # Try to find the latest file matching the naming convention
-                file_pattern = os.path.join(self.csv_folder_path, "*_patientdata.csv")
-                files = glob.glob(file_pattern)
+            # Generate a mapping from csv_name to datasheet_name
+            csv_to_datasheet_map = {}
+            for category in self.types.categories:
+                for field in category.fields:
+                    csv_to_datasheet_map[field.csv_name] = field.datasheet_name
 
-                if not files:
-                    raise FileNotFoundError("No files matching the naming convention found.")
+            # Create an empty DataFrame with all datasheet column names
+            datasheet_columns = [field.datasheet_name for category in self.types.categories for field in category.fields]
+            self.df = pd.DataFrame(columns=datasheet_columns)
+            
+            print("Empty DataFrame created with column headers based on types.csv")
 
-                # Extract the timestamp from filenames and sort them
-                files_with_timestamps = [
-                    (file, filename.split("_patientdata.csv")[0])
-                    for file in files
-                    for filename in [os.path.basename(file)]
-                ]
-                latest_file = max(files_with_timestamps, key=lambda x: x[1])[0]
-            except Exception:
-                # Fallback: Read any CSV file in the directory
-                print(
-                    "No files matching the naming convention. Falling back to any CSV file in the folder."
-                )
-                all_files = glob.glob(os.path.join(self.csv_folder_path, "*.csv"))
-                if not all_files:
-                    raise FileNotFoundError(f"No CSV files found in {self.csv_folder_path}.")
-                latest_file = max(all_files, key=os.path.getmtime)  # Use the most recent file
-
-            print(f"CSV file identified: {latest_file}")
-
-            # Read the identified CSV file into a DataFrame
-            self.df = pd.read_csv(latest_file)
-            print(f"CSV file '{latest_file}' read successfully!")
-
-            # Rename columns of self.df from CSV Name to DataSheet Name
-            self.rename_columns()
-
-            # Save DataFrame to an Excel file
+            # Save empty DataFrame to an Excel file
             self.df.to_excel(self.wb_name, sheet_name=self.ws_name, index=False)
 
             # Load and store the workbook
@@ -99,9 +75,10 @@ class Initialiser:
                 raise ValueError(f"Sheet '{self.ws_name}' does not exist in the workbook.")
 
             self.ws = self.wb[self.ws_name]
+            print(f"Empty Excel workbook '{self.wb_name}' created successfully!")
 
         except Exception as e:
-            print(f"Error reading CSV file: {e}")
+            print(f"Error creating empty Excel file: {e}")
 
     def applyValidationRules(self):
         """
@@ -208,45 +185,29 @@ class Initialiser:
             ]
 
             for row_number in range(2, 301): # start and end rows
-                filled_check = ", ".join([f'ISBLANK(${col}{row_number})' for col in required_columns])
-                formula = f'=OR({filled_check})'
-                rule = FormulaRule(formula=[formula], fill=red_fill)
-
-                for col in category_columns:
+                # Mark a cell red only if it is empty
+                for col in required_columns:
+                    formula = f'=ISBLANK(${col}{row_number})'
+                    rule = FormulaRule(formula=[formula], fill=red_fill)
                     self.ws.conditional_formatting.add(f"{col}{row_number}", rule)
+
 
         self.wb.save(self.wb_name)
         print("Conditional formatting applied successfully!")
 
     def rename_columns(self):
         """
-        Renames the columns of the existing DataFrame based on a csv_name to datasheet_name mapping.
-
-        Raises:
-            ValueError: If self.types or self.df is not initialized.
+        This method is no longer needed since we generate empty sheets directly with datasheet names.
+        Kept for backward compatibility but does nothing.
         """
-        # Check if self.types and self.df are initialized
-        if self.types is None:
-            raise ValueError(
-                "The 'types' object is not initialized. Please initialize 'self.types' before renaming columns.")
-        if self.df is None:
-            raise ValueError(
-                "The DataFrame 'self.df' is not initialized. Please load data into 'self.df' before renaming columns.")
-
-        # Generate a mapping from csv_name to datasheet_name
-        csv_to_datasheet_map = {}
-        for category in self.types.categories:
-            for field in category.fields:
-                csv_to_datasheet_map[field.csv_name] = field.datasheet_name
-
-        # Rename the columns of the existing DataFrame
-        self.df.rename(columns=csv_to_datasheet_map, inplace=True)
+        # No-op: columns are already in datasheet format when creating empty DataFrame
+        pass
 
 if __name__ == "__main__":
-    # Path to patient data csv file
-    patientdata_file_path = "../cron/backups"  # Replace with your directory path
+    # types_file_path is still needed to define the schema
     types_file_path = "../types.csv"
-    datasheet_file_path = "../server/downloads"
+    # patientdata_file_path is no longer used but kept for backward compatibility
+    patientdata_file_path = "../cron/backups"  # Not used anymore, kept for compatibility
 
     # delete the existing DataSheet.xlsx file
     try:
