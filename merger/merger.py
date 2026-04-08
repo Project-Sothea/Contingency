@@ -9,8 +9,16 @@ import columns
 from columns import Types
 
 """
-Merge DataSheet.xlsx files in the specified directory on a set of columns (id)
-Have a log to indicate files that 
+Merge uploaded DataSheet.xlsx and PrescriptionLines.xlsx files into consolidated CSVs.
+
+Reads all DataSheet.xlsx and PrescriptionLines.xlsx files from the uploads directory,
+validates their columns against types.csv, then merges them by taking the first non-null
+value per patient (grouped by Registration ID for patient data, and by Registration ID +
+Drug Code for prescription lines).
+
+Outputs:
+  - merged_output.csv              — merged patient data, ready for the Importer
+  - merged_prescription_lines.csv  — merged prescription lines, ready for the Importer
 """
 
 

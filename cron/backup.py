@@ -18,8 +18,17 @@ PGPASSWORD = DATABASE["password"]
 PGDATABASE = DATABASE["database_name"]
 
 
-# Function to execute the export
 def export_patient_data():
+    """
+    Export all patient data to a timestamped CSV in cron/backups/.
+
+    Runs a COPY TO STDOUT query that joins admin with all sub-tables (pastmedicalhistory,
+    socialhistory, vitalstatistics, heightandweight, visualacuity, dental, fallrisk,
+    physiotherapy, doctorsconsultation) and writes the result as a flat CSV with
+    CSV-prefixed column names (e.g. vs_temperature, pmh_cough).
+
+    Output file: cron/backups/YYYYMMDD_HHMMSS_patientdata.csv
+    """
     # Get the script's directory and define the backups folder
     script_dir = Path(__file__).resolve().parent
     backups_dir = script_dir / "backups"

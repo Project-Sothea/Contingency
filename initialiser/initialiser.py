@@ -22,10 +22,11 @@ Places generated DataSheet.xlsx in the same directory as the script.
 class Initialiser:
     def __init__(self, patientdata_file_path, types_filepath):
         """
-        Initialize the Validator object with a CSV file path.
+        Initialize the Initialiser.
 
         Args:
-            csv_folder_path (str): The path to the CSV file to be validated.
+            patientdata_file_path (str): Path used as the workbook output location.
+            types_filepath (str): Path to types.csv defining all field descriptors.
         """
         self.csv_folder_path: str = patientdata_file_path
         self.types_filepath: str = types_filepath
@@ -201,9 +202,11 @@ class Initialiser:
 
     def applyValidationRules(self):
         """
-        - Apply data validation rules to both worksheets.
-        - Disable column renaming #TODO
-        - Also adds "Example" Row to workbook #TODO
+        Apply data validation rules to both the DataSheet and Prescription Lines worksheets.
+
+        Iterates over all field descriptors in types.csv and adds the corresponding
+        openpyxl DataValidation rule to each column (rows 2–500). Saves the workbook
+        after all rules have been applied.
         """
         try:
             # Apply validation to DataSheet (exclude prescription lines)

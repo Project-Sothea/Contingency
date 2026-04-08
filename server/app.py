@@ -20,7 +20,7 @@ os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
 
 
 def allowed_file(filename):
-    # Check if the file extension is allowed and if the name matches "DataSheet.xlsx" or "PrescriptionLines.xlsx"
+    """Return True only if the filename is exactly DataSheet.xlsx or PrescriptionLines.xlsx."""
     return ('.' in filename and filename.rsplit('.', 1)[
         1].lower() in ALLOWED_EXTENSIONS and (filename == "DataSheet.xlsx" or filename == "PrescriptionLines.xlsx"))
 
@@ -32,6 +32,17 @@ def index():
 
 @app.route('/upload', methods=['POST'])
 def upload_file():
+    """
+    Accept a DataSheet.xlsx or PrescriptionLines.xlsx upload and save it to the uploads folder.
+
+    The file is saved with a unique name (uuid4 + timestamp + original name) to prevent
+    collisions between multiple submissions. Returns the original filename and upload
+    timestamp on success.
+
+    Returns:
+        200 with upload confirmation message on success.
+        400 if no file is provided, no file is selected, or the filename is not allowed.
+    """
     if 'file' not in request.files:
         return "No file part", 400
     file = request.files['file']
@@ -55,6 +66,13 @@ def upload_file():
 
 @app.route('/download-datasheet', methods=['GET'])
 def download_datasheet():
+    """
+    Serve the DataSheet.xlsx template from the downloads folder as an attachment.
+
+    Returns:
+        200 with DataSheet.xlsx file on success.
+        404 if DataSheet.xlsx is not present in the downloads folder.
+    """
     filename = "DataSheet.xlsx"
     file_path = os.path.join(DOWNLOAD_FOLDER, filename)
 
@@ -66,6 +84,13 @@ def download_datasheet():
 
 @app.route('/download-prescriptionlines', methods=['GET'])
 def download_prescriptionlines():
+    """
+    Serve the PrescriptionLines.xlsx template from the downloads folder as an attachment.
+
+    Returns:
+        200 with PrescriptionLines.xlsx file on success.
+        404 if PrescriptionLines.xlsx is not present in the downloads folder.
+    """
     filename = "PrescriptionLines.xlsx"
     file_path = os.path.join(DOWNLOAD_FOLDER, filename)
 

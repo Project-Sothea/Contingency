@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """
-Generate test DataSheet.xlsx and PrescriptionLines.xlsx files from database seed data.
+Generate test DataSheet.xlsx and PrescriptionLines.xlsx files populated with live database data.
+
+Reads seed data from the configured database (CURRENT_DATABASE in columns.py), converts it to
+datasheet column names using types.csv, and writes the result into copies of the initialiser
+templates so that the output files preserve all formatting and validation rules.
+
+Output files are written to the test_data/ directory:
+  - test_data/DataSheet.xlsx          — patient data (up to 5 records)
+  - test_data/PrescriptionLines.xlsx  — prescription lines (up to 10 records)
+
+Usage:
+    python generate_test_data.py
 """
 import os
 import sys
@@ -19,7 +30,20 @@ def get_database_connection():
     return engine
 
 def export_patient_data_sample(engine, limit=5):
-    """Export a sample of patient data similar to backup.py."""
+    """
+    Export a sample of patient records from the database.
+
+    Joins admin with all sub-tables (pastmedicalhistory, socialhistory, vitalstatistics,
+    heightandweight, visualacuity, dental, fallrisk, physiotherapy, doctorsconsultation)
+    and returns a flat DataFrame with CSV-prefixed column names (e.g. vs_temperature).
+
+    Args:
+        engine: SQLAlchemy engine connected to the sothea database.
+        limit (int): Maximum number of patient records to return. Defaults to 5.
+
+    Returns:
+        pd.DataFrame: Flat patient data with CSV-style column names.
+    """
     query = f"""SELECT
     a.id,
     a.vid,
@@ -70,7 +94,7 @@ def export_patient_data_sample(engine, limit=5):
     vs.hr1 AS vs_hr1,
     vs.hr2 AS vs_hr2,
     vs.avg_hr AS vs_avg_hr,
-    vs.rand_blood_glucose_mmolL AS vs_rand_blood_glucose_mmoll,
+    vs.rand_blood_glucose_mmol_l AS vs_rand_blood_glucose_mmoll,
     vs.icope_high_bp AS vs_icope_high_bp,
     haw.height AS haw_height,
     haw.weight AS haw_weight,
@@ -142,7 +166,23 @@ def export_patient_data_sample(engine, limit=5):
     return df
 
 def export_prescription_lines_sample(engine, limit=10):
-    """Export a sample of prescription lines."""
+    """
+    Export a sample of prescription lines from the database.
+
+    Dynamically detects the drug code column name (drug_code) and joins prescription_lines
+    with prescriptions, admin, and drugs. Returns one row per prescription line with
+    CSV-prefixed column names (e.g. pl_drug_code, pl_dose_amount).
+
+    Batch allocation columns are not included here; they are added as empty columns by
+    convert_prescription_to_datasheet_format().
+
+    Args:
+        engine: SQLAlchemy engine connected to the sothea database.
+        limit (int): Maximum number of prescription line records to return. Defaults to 10.
+
+    Returns:
+        pd.DataFrame: Prescription lines with CSV-style column names.
+    """
     # First check what columns exist in drugs table
     with engine.connect() as conn:
         result = conn.execute(text("SELECT column_name FROM information_schema.columns WHERE table_name = 'drugs'"))
@@ -187,7 +227,20 @@ def export_prescription_lines_sample(engine, limit=10):
     return df
 
 def convert_to_datasheet_format(df, types):
-    """Convert database columns to datasheet column names."""
+    """
+    Convert a patient data DataFrame from CSV column names to datasheet column names.
+
+    Renames columns using the csv_name -> datasheet_name mapping from types.csv, then
+    reorders them to match the template column order (Registration ID first, then Date,
+    Family Group, followed by all other fields in types.csv order).
+
+    Args:
+        df (pd.DataFrame): Patient data with CSV-prefixed column names.
+        types (Types): Loaded types.csv descriptor.
+
+    Returns:
+        pd.DataFrame: DataFrame with datasheet column names in template order.
+    """
     # Create mapping from CSV names to datasheet names
     csv_to_datasheet_map = {}
     for category in types.categories:
@@ -243,7 +296,20 @@ def convert_to_datasheet_format(df, types):
     return df_final
 
 def convert_prescription_to_datasheet_format(df, types):
-    """Convert prescription lines to datasheet format."""
+    """
+    Convert a prescription lines DataFrame from CSV column names to datasheet column names.
+
+    Renames columns using the csv_name -> datasheet_name mapping from types.csv (Prescription
+    Lines category only), reorders them to match the template, then appends 10 empty batch
+    allocation column triplets (Batch Number N, Location N, Quantity N).
+
+    Args:
+        df (pd.DataFrame): Prescription lines with CSV-prefixed column names.
+        types (Types): Loaded types.csv descriptor.
+
+    Returns:
+        pd.DataFrame: DataFrame with datasheet column names, including empty batch columns.
+    """
     csv_to_datasheet_map = {}
     for category in types.categories:
         if category.name.lower() == 'prescription lines':
@@ -283,7 +349,13 @@ def convert_prescription_to_datasheet_format(df, types):
     return df_final
 
 def main():
-    """Generate test files."""
+    """
+    Generate test_data/DataSheet.xlsx and test_data/PrescriptionLines.xlsx from live database data.
+
+    Connects to the database, exports patient and prescription line samples, converts them to
+    datasheet format, then writes them into copies of the initialiser templates so that all
+    column formatting and validation rules are preserved.
+    """
     print("Connecting to database...")
     engine = get_database_connection()
     
