@@ -80,7 +80,7 @@ def export_patient_data():
     vs.hr1 AS vs_hr1,
     vs.hr2 AS vs_hr2,
     vs.avg_hr AS vs_avg_hr,
-    vs.rand_blood_glucose_mmolL AS vs_rand_blood_glucose_mmoll,
+    vs.rand_blood_glucose_mmol_l AS vs_rand_blood_glucose_mmoll,
     vs.icope_high_bp AS vs_icope_high_bp,
     haw.height AS haw_height,
     haw.weight AS haw_weight,
@@ -129,15 +129,11 @@ def export_patient_data():
     dc.referral_needed AS dc_referral_needed,
     dc.referral_loc AS dc_referral_loc,
     dc.remarks AS dc_remarks,
-    p.pain_stiffness_day AS p_pain_stiffness_day,
-    p.pain_stiffness_night AS p_pain_stiffness_night,
-    p.symptoms_interfere_tasks AS p_symptoms_interfere_tasks,
-    p.symptoms_change AS p_symptoms_change,
-    p.symptoms_need_help AS p_symptoms_need_help,
-    p.trouble_sleep_symptoms AS p_trouble_sleep_symptoms,
-    p.how_much_fatigue AS p_how_much_fatigue,
-    p.anxious_low_mood AS p_anxious_low_mood,
-    p.medication_manage_symptoms AS p_medication_manage_symptoms
+    p.subjective_assessment AS p_subjective_assessment,
+    p.pain_scale AS p_pain_scale,
+    p.objective_assessment AS p_objective_assessment,
+    p.intervention AS p_intervention,
+    p.evaluation AS p_evaluation
     FROM admin a
     LEFT JOIN pastmedicalhistory pmh ON a.id = pmh.id AND a.vid = pmh.vid
     LEFT JOIN socialhistory sh ON a.id = sh.id AND a.vid = sh.vid
@@ -168,10 +164,106 @@ def export_patient_data():
         del os.environ["PGPASSWORD"]  # Remove sensitive data
 
 
+# Function to export current drug stock inventory
+def export_drug_stock():
+    """
+    Export current drug stock inventory.
+    Format: One row per batch containing:
+    - Drug fields (ATC code, generic name, brand name, etc.)
+    - Batch fields (batch number, expiry date, supplier)
+    - Location/quantity pairs (up to 10 pairs: location_1, quantity_1, location_2, quantity_2, ...)
+    """
+    # Get the script's directory and define the backups folder
+    script_dir = Path(__file__).resolve().parent
+    backups_dir = script_dir / "backups"
+    backups_dir.mkdir(exist_ok=True)
+
+    # Generate a timestamped filename
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_path = backups_dir / f"{timestamp}_drug_stock.csv"
+
+    # PostgreSQL export query for drug stock inventory
+    # Structure: One row per batch with drug fields + batch fields + location/quantity pairs
+    query = f"""COPY (
+    SELECT 
+        -- Drug fields
+        d.drug_code AS drug_code,
+        d.generic_name AS generic_name,
+        d.brand_name AS brand_name,
+        d.dosage_form_code AS dosage_form_code,
+        d.route_code AS route_code,
+        d.strength_num AS strength_num,
+        d.strength_unit_num AS strength_unit_num,
+        d.strength_den AS strength_den,
+        d.strength_unit_den AS strength_unit_den,
+        d.dispense_unit AS dispense_unit,
+        -- Batch fields
+        db.batch_number AS batch_number,
+        db.expiry_date AS expiry_date,
+        db.supplier AS supplier,
+        -- Location/quantity pairs (up to 10 pairs)
+        MAX(CASE WHEN bl_rn = 1 THEN bl.location END) AS location_1,
+        MAX(CASE WHEN bl_rn = 1 THEN bl.quantity END) AS quantity_1,
+        MAX(CASE WHEN bl_rn = 2 THEN bl.location END) AS location_2,
+        MAX(CASE WHEN bl_rn = 2 THEN bl.quantity END) AS quantity_2,
+        MAX(CASE WHEN bl_rn = 3 THEN bl.location END) AS location_3,
+        MAX(CASE WHEN bl_rn = 3 THEN bl.quantity END) AS quantity_3,
+        MAX(CASE WHEN bl_rn = 4 THEN bl.location END) AS location_4,
+        MAX(CASE WHEN bl_rn = 4 THEN bl.quantity END) AS quantity_4,
+        MAX(CASE WHEN bl_rn = 5 THEN bl.location END) AS location_5,
+        MAX(CASE WHEN bl_rn = 5 THEN bl.quantity END) AS quantity_5,
+        MAX(CASE WHEN bl_rn = 6 THEN bl.location END) AS location_6,
+        MAX(CASE WHEN bl_rn = 6 THEN bl.quantity END) AS quantity_6,
+        MAX(CASE WHEN bl_rn = 7 THEN bl.location END) AS location_7,
+        MAX(CASE WHEN bl_rn = 7 THEN bl.quantity END) AS quantity_7,
+        MAX(CASE WHEN bl_rn = 8 THEN bl.location END) AS location_8,
+        MAX(CASE WHEN bl_rn = 8 THEN bl.quantity END) AS quantity_8,
+        MAX(CASE WHEN bl_rn = 9 THEN bl.location END) AS location_9,
+        MAX(CASE WHEN bl_rn = 9 THEN bl.quantity END) AS quantity_9,
+        MAX(CASE WHEN bl_rn = 10 THEN bl.location END) AS location_10,
+        MAX(CASE WHEN bl_rn = 10 THEN bl.quantity END) AS quantity_10
+    FROM drugs d
+    JOIN drug_batches db ON d.id = db.drug_id
+    JOIN (
+        SELECT 
+            bl.id,
+            bl.batch_id,
+            bl.location,
+            bl.quantity,
+            ROW_NUMBER() OVER (PARTITION BY bl.batch_id ORDER BY bl.id) AS bl_rn
+        FROM batch_locations bl
+        WHERE bl.quantity > 0
+    ) bl ON db.id = bl.batch_id
+    WHERE d.is_active = TRUE AND bl.quantity > 0
+    GROUP BY d.id, d.drug_code, d.generic_name, d.brand_name, d.dosage_form_code, d.route_code,
+             d.strength_num, d.strength_unit_num, d.strength_den, d.strength_unit_den, d.dispense_unit,
+             db.id, db.batch_number, db.expiry_date, db.supplier
+    ORDER BY d.id, db.batch_number
+    ) TO STDOUT WITH CSV HEADER;
+    """
+    # Set environment variables for password authentication
+    os.environ["PGPASSWORD"] = PGPASSWORD
+
+    try:
+        # Execute the psql command
+        with open(output_path, "w") as output_file:
+            subprocess.run(
+                ["psql", "-h", PGHOST, "-U", PGUSER, "-d", PGDATABASE, "-c", query],
+                stdout=output_file,
+                check=True,
+            )
+        print(f"Drug stock inventory exported successfully to {output_path}")
+    except subprocess.CalledProcessError as e:
+        print(f"Error during drug stock export: {e}")
+    finally:
+        del os.environ["PGPASSWORD"]  # Remove sensitive data
+
+
 # Schedule the task to run every minute
 schedule.every(1).minutes.do(export_patient_data)
+schedule.every(1).minutes.do(export_drug_stock)
 
-print("Scheduled data export task. Running every minute...")
+print("Scheduled data export tasks. Running every minute...")
 while True:
     schedule.run_pending()
     time.sleep(1)

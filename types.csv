@@ -1,6 +1,6 @@
 Category,Category Dropdown,Required,SQL Name,Go Name,JSON Name,Datasheet Name,CSV Name,Data Type,Datasheet Range,Metadata,Description,Colour
 Admin,admin,TRUE,id,ID,id,Registration ID*,id,INTEGER,A2:A500,,Auto-incrementing with each new patient created,ea9999
-,admin,TRUE,vid,VID,vid,Visit ID*,vid,INTEGER,B2:B1048575,,"Auto-incrementing with each new visit created, for each respective patient",ea9999
+,admin,FALSE,vid,VID,vid,Visit ID*,vid,INTEGER,B2:B1048575,,"Auto-incrementing with each new visit created, for each respective patient",ea9999
 ,admin,TRUE,family_group,FamilyGroup,familyGroup,Family Group*,a_family_group,TEXT,C2:C500,,"Generally a string of the form ""S001"", ""S002A"" identifying the village and family number, not enforced in the db.",ea9999
 ,admin,TRUE,reg_date,RegDate,regDate,Date (yyyy/mm/dd)*,a_reg_date,DATE,D2:D500,,Date of registration. Set by the doctors.,ea9999
 ,admin,TRUE,queue_no,QueueNo,queueNo,Queue number*,a_queue_no,TEXT,E2:E500,,"String that can be of the form ""1A"", ""2A"", etc, not enforced",ea9999
@@ -10,25 +10,25 @@ Admin,admin,TRUE,id,ID,id,Registration ID*,id,INTEGER,A2:A500,,Auto-incrementing
 ,admin,FALSE,age,Age,age,Age,a_age,INTEGER,I2:I500,,Patient age,ea9999
 ,admin,TRUE,gender,Gender,gender,Gender*,a_gender,VARCHAR_1,J2:J500,"M,F",Patient gender. Not enforced M or F.,ea9999
 ,admin,TRUE,village,Village,village,Village*,a_village,TEXT,K2:K500,,Patient village of origin.,ea9999
-,admin,TRUE,contact_no,ContactNo,contactNo,Contact No.*,a_contact_no,TEXT,L2:L500,,Patient contact number,ea9999
+,admin,FALSE,contact_no,ContactNo,contactNo,Contact No.,a_contact_no,TEXT,L2:L500,,Patient contact number,ea9999
 ,admin,TRUE,pregnant,Pregnant,pregnant,Pregnant? (Y/N)*,a_pregnant,BOOLEAN,M2:M500,,Boolean indicating if patient is pregnant.,ea9999
 ,admin,FALSE,last_menstrual_period,LastMenstrualPeriod,lastMenstrualPeriod,"If N or unsure, Last Menstrual Period",a_last_menstrual_period,DATE,N2:N500,,Date of last menstrual period.,ea9999
 ,admin,FALSE,drug_allergies,DrugAllergies,drugAllerg,"Drug Allergies (if none, put ""nil"")",a_drug_allergies,TEXT,O2:O500,,Patient drug allergies,ea9999
 ,admin,TRUE,sent_to_id,SentToID,sentToId,sent to Infectious Disease? (T/F)*,a_sent_to_id,BOOLEAN,P2:P500,,Boolean indicating if patient was sent to infectious diseases station.,ea9999
-Past Medical History,pastmedicalhistory,FALSE,cough,Cough,cough,Cough (T/F)*,pmh_cough,BOOLEAN,Q2:Q500,,Boolean indicating if patient has cough,f9cb9c
-,pastmedicalhistory,FALSE,fever,Fever,fever,Fever (T/F)*,pmh_fever,BOOLEAN,R2:R500,,Boolean indicating if patient has fever,f9cb9c
-,pastmedicalhistory,FALSE,blocked_nose,BlockedNose,blockedNose,Blocked Nose (T/F)*,pmh_blocked_nose,BOOLEAN,S2:S500,,Boolean indicating if patient has blocked nose,f9cb9c
-,pastmedicalhistory,FALSE,sore_throat,SoreThroat,soreThroat,Sore Throat (T/F)*,pmh_sore_throat,BOOLEAN,T2:T500,,Boolean indicating if patient has sore throat,f9cb9c
-,pastmedicalhistory,FALSE,night_sweats,NightSweats,nightSweats,Night Sweats (T/F)*,pmh_night_sweats,BOOLEAN,U2:U500,,Boolean indicating if patient has night sweats,f9cb9c
-,pastmedicalhistory,FALSE,unintentional_weight_loss,UnintentionalWeightLoss,unintentionalWeightLoss,Unintentional Weight Loss (T/F)*,pmh_unintentional_weight_loss,BOOLEAN,V2:V500,,Boolean indicating if patient has unintentional weight loss,f9cb9c
-,pastmedicalhistory,FALSE,tuberculosis,Tuberculosis,tuberculosis,Tuberculosis (T/F)*,pmh_tuberculosis,BOOLEAN,W2:W500,,Boolean indicating if patient has tuberculosis,f9cb9c
-,pastmedicalhistory,FALSE,tuberculosis_has_been_treated,TuberculosisHasBeenTreated,tuberculosisHasBeenTreated,Tuberculosis Has Been Treated (T/F)*,pmh_tuberculosis_has_been_treated,BOOLEAN,X2:X500,,Boolean indicating if tuberculosis has been treated,f9cb9c
-,pastmedicalhistory,FALSE,diabetes,Diabetes,diabetes,Diabetes (T/F)*,pmh_diabetes,BOOLEAN,Y2:Y500,,Boolean indicating if patient has diabetes,f9cb9c
-,pastmedicalhistory,FALSE,hypertension,Hypertension,hypertension,Hypertension (T/F)*,pmh_hypertension,BOOLEAN,Z2:Z500,,Boolean indicating if patient has hypertension,f9cb9c
-,pastmedicalhistory,FALSE,hyperlipidemia,Hyperlipidemia,hyperlipidemia,Hyperlipidemia (T/F)*,pmh_hyperlipidemia,BOOLEAN,AA2:AA500,,Boolean indicating if patient has hyperlipidemia,f9cb9c
-,pastmedicalhistory,FALSE,chronic_joint_pains,ChronicJointPains,chronicJointPains,Chronic Joint Pains (T/F)*,pmh_chronic_joint_pains,BOOLEAN,AB2:AB500,,Boolean indicating if patient has chronic joint pains,f9cb9c
-,pastmedicalhistory,FALSE,chronic_muscle_aches,ChronicMuscleAches,chronicMuscleAches,Chronic Muscle Aches (T/F)*,pmh_chronic_muscle_aches,BOOLEAN,AC2:AC500,,Boolean indicating if patient has chronic muscle aches,f9cb9c
-,pastmedicalhistory,FALSE,sexually_transmitted_disease,SexuallyTransmittedDisease,sexuallyTransmittedDisease,Sexually transmitted disease (T/F)*,pmh_sexually_transmitted_disease,BOOLEAN,AD2:AD500,,Boolean indicating if patient has a sexually transmitted disease,f9cb9c
+Past Medical History,pastmedicalhistory,FALSE,cough,Cough,cough,Cough (T/F),pmh_cough,BOOLEAN,Q2:Q500,,Boolean indicating if patient has cough,f9cb9c
+,pastmedicalhistory,FALSE,fever,Fever,fever,Fever (T/F),pmh_fever,BOOLEAN,R2:R500,,Boolean indicating if patient has fever,f9cb9c
+,pastmedicalhistory,FALSE,blocked_nose,BlockedNose,blockedNose,Blocked Nose (T/F),pmh_blocked_nose,BOOLEAN,S2:S500,,Boolean indicating if patient has blocked nose,f9cb9c
+,pastmedicalhistory,FALSE,sore_throat,SoreThroat,soreThroat,Sore Throat (T/F),pmh_sore_throat,BOOLEAN,T2:T500,,Boolean indicating if patient has sore throat,f9cb9c
+,pastmedicalhistory,FALSE,night_sweats,NightSweats,nightSweats,Night Sweats (T/F),pmh_night_sweats,BOOLEAN,U2:U500,,Boolean indicating if patient has night sweats,f9cb9c
+,pastmedicalhistory,FALSE,unintentional_weight_loss,UnintentionalWeightLoss,unintentionalWeightLoss,Unintentional Weight Loss (T/F),pmh_unintentional_weight_loss,BOOLEAN,V2:V500,,Boolean indicating if patient has unintentional weight loss,f9cb9c
+,pastmedicalhistory,FALSE,tuberculosis,Tuberculosis,tuberculosis,Tuberculosis (T/F),pmh_tuberculosis,BOOLEAN,W2:W500,,Boolean indicating if patient has tuberculosis,f9cb9c
+,pastmedicalhistory,FALSE,tuberculosis_has_been_treated,TuberculosisHasBeenTreated,tuberculosisHasBeenTreated,Tuberculosis Has Been Treated (T/F),pmh_tuberculosis_has_been_treated,BOOLEAN,X2:X500,,Boolean indicating if tuberculosis has been treated,f9cb9c
+,pastmedicalhistory,FALSE,diabetes,Diabetes,diabetes,Diabetes (T/F),pmh_diabetes,BOOLEAN,Y2:Y500,,Boolean indicating if patient has diabetes,f9cb9c
+,pastmedicalhistory,FALSE,hypertension,Hypertension,hypertension,Hypertension (T/F),pmh_hypertension,BOOLEAN,Z2:Z500,,Boolean indicating if patient has hypertension,f9cb9c
+,pastmedicalhistory,FALSE,hyperlipidemia,Hyperlipidemia,hyperlipidemia,Hyperlipidemia (T/F),pmh_hyperlipidemia,BOOLEAN,AA2:AA500,,Boolean indicating if patient has hyperlipidemia,f9cb9c
+,pastmedicalhistory,FALSE,chronic_joint_pains,ChronicJointPains,chronicJointPains,Chronic Joint Pains (T/F),pmh_chronic_joint_pains,BOOLEAN,AB2:AB500,,Boolean indicating if patient has chronic joint pains,f9cb9c
+,pastmedicalhistory,FALSE,chronic_muscle_aches,ChronicMuscleAches,chronicMuscleAches,Chronic Muscle Aches (T/F),pmh_chronic_muscle_aches,BOOLEAN,AC2:AC500,,Boolean indicating if patient has chronic muscle aches,f9cb9c
+,pastmedicalhistory,FALSE,sexually_transmitted_disease,SexuallyTransmittedDisease,sexuallyTransmittedDisease,Sexually transmitted disease (T/F),pmh_sexually_transmitted_disease,BOOLEAN,AD2:AD500,,Boolean indicating if patient has a sexually transmitted disease,f9cb9c
 ,pastmedicalhistory,FALSE,specified_stds,SpecifiedSTDs,specifiedSTDs,"If Y to STD, specify: (If F, leave blank)",pmh_specified_stds,TEXT,AE2:AE500,,"Details of specified sexually transmitted diseases, if any",f9cb9c
 ,pastmedicalhistory,FALSE,others,Others,others,"PMH Others (If none, leave blank)",pmh_others,TEXT,AF2:AF500,,Any other relevant medical conditions or notes,f9cb9c
 Social History,socialhistory,TRUE,past_smoking_history,PastSmokingHistory,pastSmokingHistory,Past smoking history (T/F)*,sh_past_smoking_history,BOOLEAN,AG2:AG500,,Boolean indicating if the patient has a history of smoking,ffe599
@@ -82,6 +82,11 @@ Fall Risk,fallrisk,TRUE,side_to_side_balance,SideToSideBalance,sideToSideBalance
 ,fallrisk,TRUE,fall_risk_score,FallRiskScore,fallRiskScore,Fall Risk Score*,fr_fall_risk_score,INTEGER,CC2:CC500,,Total fall risk score,6fa8dc
 ,fallrisk,FALSE,icope_complete_chair_stands,IcopeCompleteChairStands,icopeCompleteChairStands,ICOPE Complete Chair Stands,fr_icope_complete_chair_stands,BOOLEAN,CD2:CD500,,ICOPE indicator for completing chair stands,6fa8dc
 ,fallrisk,FALSE,icope_chair_stands_time,IcopeChairStandsTime,icopeChairStandsTime,ICOPE Chair Stands Time,fr_icope_chair_stands_time,BOOLEAN,CE2:CE500,,ICOPE indicator for chair stands time,6fa8dc
+Physiotherapy,physiotherapy,FALSE,subjective_assessment,SubjectiveAssessment,subjectiveAssessment,Subjective Assessment (Open Ended),p_subjective_assessment,TEXT,CU2:CU500,,Subjective assessment notes,999999
+,physiotherapy,FALSE,pain_scale,PainScale,painScale,Pain Scale (1-10),p_pain_scale,INTEGER,CV2:CV500,"1,2,3,4,5,6,7,8,9,10",Pain scale from 1 to 10,999999
+,physiotherapy,FALSE,objective_assessment,ObjectiveAssessment,objectiveAssessment,Objective Assessment (Open Ended),p_objective_assessment,TEXT,CW2:CW500,,Objective assessment notes,999999
+,physiotherapy,FALSE,intervention,Intervention,intervention,Intervention (Open Ended),p_intervention,TEXT,CX2:CX500,,Intervention details,999999
+,physiotherapy,FALSE,evaluation,Evaluation,evaluation,Evaluation (Open Ended),p_evaluation,TEXT,CY2:CY500,,Evaluation notes,999999
 Doctor's Consultation,doctorsconsultation,FALSE,well,Well,well,Well,dc_well,BOOLEAN,CF2:CF500,,Boolean indicating if the patient is well,c27ba0
 ,doctorsconsultation,FALSE,msk,Msk,msk,MSK,dc_msk,BOOLEAN,CG2:CG500,,Boolean indicating if musculoskeletal system is healthy,c27ba0
 ,doctorsconsultation,FALSE,cvs,Cvs,cvs,CVS,dc_cvs,BOOLEAN,CH2:CH500,,Boolean indicating if cardiovascular system is healthy,c27ba0
@@ -97,12 +102,43 @@ Doctor's Consultation,doctorsconsultation,FALSE,well,Well,well,Well,dc_well,BOOL
 ,doctorsconsultation,TRUE,referral_needed,ReferralNeeded,referralNeeded,Referral Needed?*,dc_referral_needed,BOOLEAN,CR2:CR500,,Boolean indicating if a referral is needed,c27ba0
 ,doctorsconsultation,FALSE,referral_loc,ReferralLoc,referralLoc,Referral Location,dc_referral_loc,TEXT,CS2:CS500,,"Location or details for the referral, if needed",c27ba0
 ,doctorsconsultation,FALSE,remarks,Remarks,remarks,Remarks (anything that doesn't fit),dc_remarks,TEXT,CT2:CT500,,Additional remarks or comments,c27ba0
-Physiotherapy,physiotherapy,TRUE,pain_stiffness_day,PainStiffnessDay,painStiffnessDay,"Pain/stiffness during the day: How severe was your usual joint or muscle pain and/or stiffness overall during the day in the last 2 weeks? (0,1,2,3,4,5)*",p_pain_stiffness_day,INTEGER,CU2:CU500,"0,1,2,3,4,5",,999999
-,physiotherapy,TRUE,pain_stiffness_night,PainStiffnessNight,painStiffnessNight,"Pain/stiffness during the night: How severe was your usual joint or muscle pain and/or stiffness overall during the night in the last 2 weeks? (0,1,2,3,4,5)*",p_pain_stiffness_night,INTEGER,CV2:CV500,"0,1,2,3,4,5",,999999
-,physiotherapy,TRUE,symptoms_interfere_tasks,SymptomsInterfereTasks,symptomsInterfereTasks,"How much has your symptoms interfered with your ability to walk or do everyday tasks like cooking, cleaning or dressing in the last 2 weeks? (Never,Rarely,Sometimes,Often,Always)*",p_symptoms_interfere_tasks,TEXT,CW2:CW500,"Never,Rarely,Sometimes,Often,Always",,999999
-,physiotherapy,TRUE,symptoms_change,SymptomsChange,symptomsChange,"Have your symptoms improved, worsened, or stayed the same over the last 2 weeks? (Improved,Worsened,Stayed the same)*",p_symptoms_change,TEXT,CX2:CX500,"Improved,Worsened,Stayed the same",,999999
-,physiotherapy,TRUE,symptoms_need_help,SymptomsNeedHelp,symptomsNeedHelp,"How often have you needed help from others (including family, friends or carers) because of your joint or muscle symptoms in the last 2 weeks? (Never,Rarely,Sometimes,Often,Always)*",p_symptoms_need_help,TEXT,CY2:CY500,"Never,Rarely,Sometimes,Often,Always",,999999
-,physiotherapy,TRUE,trouble_sleep_symptoms,TroubleSleepSymptoms,troubleSleepSymptoms,"How often have you had trouble with either falling asleep or staying asleep because of your joint or muscle symptoms in the last 2 weeks? (Never,Rarely,Sometimes,Often,Always)*",p_trouble_sleep_symptoms,TEXT,CZ2:CZ500,"Never,Rarely,Sometimes,Often,Always",,999999
-,physiotherapy,TRUE,how_much_fatigue,HowMuchFatigue,howMuchFatigue,"How much fatigue or low energy have you felt in the last 2 weeks? (0,1,2,3,4,5)*",p_how_much_fatigue,INTEGER,DA2:DA500,"0,1,2,3,4,5",,999999
-,physiotherapy,TRUE,anxious_low_mood,AnxiousLowMood,anxiousLowMood,"How much have you felt anxious or low in your mood because of your joint or muscle symptoms in the last 2 weeks? (0,1,2,3,4,5)*",p_anxious_low_mood,INTEGER,DB2:DB500,"0,1,2,3,4,5",,999999
-,physiotherapy,TRUE,medication_manage_symptoms,MedicationManageSymptoms,medicationManageSymptoms,"Have you used any medication to manage your symptoms in the last 2 weeks? If yes, how often? (Never,Rarely,Sometimes,Often,Always)*",p_medication_manage_symptoms,TEXT,DC2:DC500,"Never,Rarely,Sometimes,Often,Always",,999999
+Prescription Lines,prescriptionlines,TRUE,id,ID,id,Registration ID*,id,INTEGER,CZ2:CZ500,,Registration ID linking to patient,ff9900
+,prescriptionlines,TRUE,drug_code,DrugCode,drugCode,Drug Code*,pl_drug_code,TEXT,DA2:DA500,,Drug code for lookup,ff9900
+,prescriptionlines,TRUE,drug_name,DrugName,drugName,Drug Name*,pl_drug_name,TEXT,DB2:DB500,,Drug name (generic or brand) for lookup,ff9900
+,prescriptionlines,TRUE,dose_amount,DoseAmount,doseAmount,Dose Amount*,pl_dose_amount,NUMERIC_10_2,DC2:DC500,,Dose amount per administration,ff9900
+,prescriptionlines,TRUE,dose_unit,DoseUnit,doseUnit,Dose Unit*,pl_dose_unit,TEXT,DD2:DD500,,Dose unit (mg, mL, tab, etc.),ff9900
+,prescriptionlines,TRUE,frequency_code,FrequencyCode,frequencyCode,Frequency Code*,pl_frequency_code,TEXT,DE2:DE500,"OM,ON,OA,BD,TDS,QDS,EOD,q5h,q6h,q8h,q12h",Frequency code (OM, ON, OA, BD, TDS, QDS, EOD, q5h, q6h, q8h, q12h),ff9900
+,prescriptionlines,TRUE,duration,Duration,duration,Duration*,pl_duration,NUMERIC_6_2,DF2:DF500,,Duration value,ff9900
+,prescriptionlines,TRUE,duration_unit,DurationUnit,durationUnit,Duration Unit*,pl_duration_unit,TEXT,DG2:DG500,"hour,day,week,month",Duration unit (hour, day, week, month),ff9900
+,prescriptionlines,FALSE,prn,PRN,prn,PRN (As Needed),pl_prn,BOOLEAN,DH2:DH500,,Pro re nata (as needed) boolean,ff9900
+,prescriptionlines,FALSE,remarks,Remarks,remarks,Remarks/SIG,pl_remarks,TEXT,DI2:DI500,,Special instructions or remarks,ff9900
+,prescriptionlines,FALSE,batch_number_1,BatchNumber1,batchNumber1,Batch Number 1,pl_batch_number_1,TEXT,DJ2:DJ500,,Batch number for allocation 1,ff9900
+,prescriptionlines,FALSE,batch_location_1,BatchLocation1,batchLocation1,Location 1,pl_batch_location_1,TEXT,DK2:DK500,,Batch allocation location 1,ff9900
+,prescriptionlines,FALSE,batch_quantity_1,BatchQuantity1,batchQuantity1,Quantity 1,pl_batch_quantity_1,INTEGER,DL2:DL500,,Batch allocation quantity 1,ff9900
+,prescriptionlines,FALSE,batch_number_2,BatchNumber2,batchNumber2,Batch Number 2,pl_batch_number_2,TEXT,DM2:DM500,,Batch number for allocation 2,ff9900
+,prescriptionlines,FALSE,batch_location_2,BatchLocation2,batchLocation2,Location 2,pl_batch_location_2,TEXT,DN2:DN500,,Batch allocation location 2,ff9900
+,prescriptionlines,FALSE,batch_quantity_2,BatchQuantity2,batchQuantity2,Quantity 2,pl_batch_quantity_2,INTEGER,DO2:DO500,,Batch allocation quantity 2,ff9900
+,prescriptionlines,FALSE,batch_number_3,BatchNumber3,batchNumber3,Batch Number 3,pl_batch_number_3,TEXT,DP2:DP500,,Batch number for allocation 3,ff9900
+,prescriptionlines,FALSE,batch_location_3,BatchLocation3,batchLocation3,Location 3,pl_batch_location_3,TEXT,DQ2:DQ500,,Batch allocation location 3,ff9900
+,prescriptionlines,FALSE,batch_quantity_3,BatchQuantity3,batchQuantity3,Quantity 3,pl_batch_quantity_3,INTEGER,DR2:DR500,,Batch allocation quantity 3,ff9900
+,prescriptionlines,FALSE,batch_number_4,BatchNumber4,batchNumber4,Batch Number 4,pl_batch_number_4,TEXT,DS2:DS500,,Batch number for allocation 4,ff9900
+,prescriptionlines,FALSE,batch_location_4,BatchLocation4,batchLocation4,Location 4,pl_batch_location_4,TEXT,DT2:DT500,,Batch allocation location 4,ff9900
+,prescriptionlines,FALSE,batch_quantity_4,BatchQuantity4,batchQuantity4,Quantity 4,pl_batch_quantity_4,INTEGER,DU2:DU500,,Batch allocation quantity 4,ff9900
+,prescriptionlines,FALSE,batch_number_5,BatchNumber5,batchNumber5,Batch Number 5,pl_batch_number_5,TEXT,DV2:DV500,,Batch number for allocation 5,ff9900
+,prescriptionlines,FALSE,batch_location_5,BatchLocation5,batchLocation5,Location 5,pl_batch_location_5,TEXT,DW2:DW500,,Batch allocation location 5,ff9900
+,prescriptionlines,FALSE,batch_quantity_5,BatchQuantity5,batchQuantity5,Quantity 5,pl_batch_quantity_5,INTEGER,DX2:DX500,,Batch allocation quantity 5,ff9900
+,prescriptionlines,FALSE,batch_number_6,BatchNumber6,batchNumber6,Batch Number 6,pl_batch_number_6,TEXT,DY2:DY500,,Batch number for allocation 6,ff9900
+,prescriptionlines,FALSE,batch_location_6,BatchLocation6,batchLocation6,Location 6,pl_batch_location_6,TEXT,DZ2:DZ500,,Batch allocation location 6,ff9900
+,prescriptionlines,FALSE,batch_quantity_6,BatchQuantity6,batchQuantity6,Quantity 6,pl_batch_quantity_6,INTEGER,EA2:EA500,,Batch allocation quantity 6,ff9900
+,prescriptionlines,FALSE,batch_number_7,BatchNumber7,batchNumber7,Batch Number 7,pl_batch_number_7,TEXT,EB2:EB500,,Batch number for allocation 7,ff9900
+,prescriptionlines,FALSE,batch_location_7,BatchLocation7,batchLocation7,Location 7,pl_batch_location_7,TEXT,EC2:EC500,,Batch allocation location 7,ff9900
+,prescriptionlines,FALSE,batch_quantity_7,BatchQuantity7,batchQuantity7,Quantity 7,pl_batch_quantity_7,INTEGER,ED2:ED500,,Batch allocation quantity 7,ff9900
+,prescriptionlines,FALSE,batch_number_8,BatchNumber8,batchNumber8,Batch Number 8,pl_batch_number_8,TEXT,EE2:EE500,,Batch number for allocation 8,ff9900
+,prescriptionlines,FALSE,batch_location_8,BatchLocation8,batchLocation8,Location 8,pl_batch_location_8,TEXT,EF2:EF500,,Batch allocation location 8,ff9900
+,prescriptionlines,FALSE,batch_quantity_8,BatchQuantity8,batchQuantity8,Quantity 8,pl_batch_quantity_8,INTEGER,EG2:EG500,,Batch allocation quantity 8,ff9900
+,prescriptionlines,FALSE,batch_number_9,BatchNumber9,batchNumber9,Batch Number 9,pl_batch_number_9,TEXT,EH2:EH500,,Batch number for allocation 9,ff9900
+,prescriptionlines,FALSE,batch_location_9,BatchLocation9,batchLocation9,Location 9,pl_batch_location_9,TEXT,EI2:EI500,,Batch allocation location 9,ff9900
+,prescriptionlines,FALSE,batch_quantity_9,BatchQuantity9,batchQuantity9,Quantity 9,pl_batch_quantity_9,INTEGER,EJ2:EJ500,,Batch allocation quantity 9,ff9900
+,prescriptionlines,FALSE,batch_number_10,BatchNumber10,batchNumber10,Batch Number 10,pl_batch_number_10,TEXT,EK2:EK500,,Batch number for allocation 10,ff9900
+,prescriptionlines,FALSE,batch_location_10,BatchLocation10,batchLocation10,Location 10,pl_batch_location_10,TEXT,EL2:EL500,,Batch allocation location 10,ff9900
+,prescriptionlines,FALSE,batch_quantity_10,BatchQuantity10,batchQuantity10,Quantity 10,pl_batch_quantity_10,INTEGER,EM2:EM500,,Batch allocation quantity 10,ff9900

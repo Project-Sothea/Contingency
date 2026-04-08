@@ -20,9 +20,9 @@ os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
 
 
 def allowed_file(filename):
-    # Check if the file extension is allowed and if the name matches "DataSheet.xlsx"
+    # Check if the file extension is allowed and if the name matches "DataSheet.xlsx" or "PrescriptionLines.xlsx"
     return ('.' in filename and filename.rsplit('.', 1)[
-        1].lower() in ALLOWED_EXTENSIONS and filename == "DataSheet.xlsx")
+        1].lower() in ALLOWED_EXTENSIONS and (filename == "DataSheet.xlsx" or filename == "PrescriptionLines.xlsx"))
 
 
 @app.route('/')
@@ -50,7 +50,7 @@ def upload_file():
         upload_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")  # Human-readable timestamp
         return f"File uploaded successfully: {file.filename} at {upload_time}", 200
     else:
-        return "Invalid file type. Only DataSheet.xlsx files are allowed.", 400
+        return "Invalid file type. Only DataSheet.xlsx or PrescriptionLines.xlsx files are allowed.", 400
 
 
 @app.route('/download-datasheet', methods=['GET'])
@@ -64,5 +64,17 @@ def download_datasheet():
     return send_from_directory(DOWNLOAD_FOLDER, filename, as_attachment=True)
 
 
+@app.route('/download-prescriptionlines', methods=['GET'])
+def download_prescriptionlines():
+    filename = "PrescriptionLines.xlsx"
+    file_path = os.path.join(DOWNLOAD_FOLDER, filename)
+
+    if not os.path.exists(file_path):
+        # Return an error response if the file doesn't exist
+        return f"File is unavailable!", 404
+    return send_from_directory(DOWNLOAD_FOLDER, filename, as_attachment=True)
+
+
 if __name__ == '__main__':
     app.run(host="0.0.0.0", port=8000)
+
