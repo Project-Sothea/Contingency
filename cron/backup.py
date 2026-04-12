@@ -18,8 +18,17 @@ PGPASSWORD = DATABASE["password"]
 PGDATABASE = DATABASE["database_name"]
 
 
-# Function to execute the export
 def export_patient_data():
+    """
+    Export all patient data to a timestamped CSV in cron/backups/.
+
+    Runs a COPY TO STDOUT query that joins admin with all sub-tables (pastmedicalhistory,
+    socialhistory, vitalstatistics, heightandweight, visualacuity, dental, fallrisk,
+    physiotherapy, doctorsconsultation) and writes the result as a flat CSV with
+    CSV-prefixed column names (e.g. vs_temperature, pmh_cough).
+
+    Output file: cron/backups/YYYYMMDD_HHMMSS_patientdata.csv
+    """
     # Get the script's directory and define the backups folder
     script_dir = Path(__file__).resolve().parent
     backups_dir = script_dir / "backups"
@@ -29,7 +38,7 @@ def export_patient_data():
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     output_path = backups_dir / f"{timestamp}_patientdata.csv"
 
-    # PostgreSQL export query
+    # PostgreSQL export query - Updated to match new backend schema
     query = f"""COPY (SELECT
     a.id,
     a.vid,
@@ -47,7 +56,14 @@ def export_patient_data():
     a.last_menstrual_period AS a_last_menstrual_period,
     a.drug_allergies AS a_drug_allergies,
     a.sent_to_id AS a_sent_to_id,
+    pmh.cough AS pmh_cough,
+    pmh.fever AS pmh_fever,
+    pmh.blocked_nose AS pmh_blocked_nose,
+    pmh.sore_throat AS pmh_sore_throat,
+    pmh.night_sweats AS pmh_night_sweats,
+    pmh.unintentional_weight_loss AS pmh_unintentional_weight_loss,
     pmh.tuberculosis AS pmh_tuberculosis,
+    pmh.tuberculosis_has_been_treated AS pmh_tuberculosis_has_been_treated,
     pmh.diabetes AS pmh_diabetes,
     pmh.hypertension AS pmh_hypertension,
     pmh.hyperlipidemia AS pmh_hyperlipidemia,
@@ -73,63 +89,40 @@ def export_patient_data():
     vs.hr1 AS vs_hr1,
     vs.hr2 AS vs_hr2,
     vs.avg_hr AS vs_avg_hr,
-    vs.rand_blood_glucose_mmolL AS vs_rand_blood_glucose_mmoll,
+    vs.rand_blood_glucose_mmol_l AS vs_rand_blood_glucose_mmoll,
+    vs.icope_high_bp AS vs_icope_high_bp,
     haw.height AS haw_height,
     haw.weight AS haw_weight,
     haw.bmi AS haw_bmi,
     haw.bmi_analysis AS haw_bmi_analysis,
     haw.paeds_height AS haw_paeds_height,
     haw.paeds_weight AS haw_paeds_weight,
+    haw.icope_lost_weight_past_months AS haw_icope_lost_weight_past_months,
+    haw.icope_no_desire_to_eat AS haw_icope_no_desire_to_eat,
     va.l_eye_vision AS va_l_eye_vision,
     va.r_eye_vision AS va_r_eye_vision,
+    va.sent_to_opto AS va_sent_to_opto,
+    va.referred_for_glasses AS va_referred_for_glasses,
+    va.icope_eye_problem AS va_icope_eye_problem,
+    va.icope_treated_for_diabetes_or_bp AS va_icope_treated_for_diabetes_or_bp,
     va.additional_intervention AS va_additional_intervention,
-    d.clean_teeth_freq AS d_clean_teeth_freq,
-    d.sugar_consume_freq AS d_sugar_consume_freq,
-    d.past_year_decay AS d_past_year_decay,
-    d.brush_teeth_pain AS d_brush_teeth_pain,
+    d.fluoride_exposure AS d_fluoride_exposure,
+    d.diet AS d_diet,
+    d.bacterial_exposure AS d_bacterial_exposure,
+    d.oral_symptoms AS d_oral_symptoms,
     d.drink_other_water AS d_drink_other_water,
+    d.risk_for_dental_carries AS d_risk_for_dental_carries,
+    d.icope_difficulty_chewing AS d_icope_difficulty_chewing,
+    d.icope_pain_in_mouth AS d_icope_pain_in_mouth,
     d.dental_notes AS d_dental_notes,
-    d.referral_needed AS d_referral_needed,
-    d.referral_loc AS d_referral_loc,
-    d.tooth_11 AS d_tooth_11,
-    d.tooth_12 AS d_tooth_12,
-    d.tooth_13 AS d_tooth_13,
-    d.tooth_14 AS d_tooth_14,
-    d.tooth_15 AS d_tooth_15,
-    d.tooth_16 AS d_tooth_16,
-    d.tooth_17 AS d_tooth_17,
-    d.tooth_18 AS d_tooth_18,
-    d.tooth_21 AS d_tooth_21,
-    d.tooth_22 AS d_tooth_22,
-    d.tooth_23 AS d_tooth_23,
-    d.tooth_24 AS d_tooth_24,
-    d.tooth_25 AS d_tooth_25,
-    d.tooth_26 AS d_tooth_26,
-    d.tooth_27 AS d_tooth_27,
-    d.tooth_28 AS d_tooth_28,
-    d.tooth_31 AS d_tooth_31,
-    d.tooth_32 AS d_tooth_32,
-    d.tooth_33 AS d_tooth_33,
-    d.tooth_34 AS d_tooth_34,
-    d.tooth_35 AS d_tooth_35,
-    d.tooth_36 AS d_tooth_36,
-    d.tooth_37 AS d_tooth_37,
-    d.tooth_38 AS d_tooth_38,
-    d.tooth_41 AS d_tooth_41,
-    d.tooth_42 AS d_tooth_42,
-    d.tooth_43 AS d_tooth_43,
-    d.tooth_44 AS d_tooth_44,
-    d.tooth_45 AS d_tooth_45,
-    d.tooth_46 AS d_tooth_46,
-    d.tooth_47 AS d_tooth_47,
-    d.tooth_48 AS d_tooth_48,
-    fr.fall_worries AS fr_fall_worries,
-    fr.fall_history AS fr_fall_history,
-    fr.cognitive_status AS fr_cognitive_status,
-    fr.continence_problems AS fr_continence_problems,
-    fr.safety_awareness AS fr_safety_awareness,
-    fr.unsteadiness AS fr_unsteadiness,
+    fr.side_to_side_balance AS fr_side_to_side_balance,
+    fr.semi_tandem_balance AS fr_semi_tandem_balance,
+    fr.tandem_balance AS fr_tandem_balance,
+    fr.gait_speed_test AS fr_gait_speed_test,
+    fr.chair_stand_test AS fr_chair_stand_test,
     fr.fall_risk_score AS fr_fall_risk_score,
+    fr.icope_complete_chair_stands AS fr_icope_complete_chair_stands,
+    fr.icope_chair_stands_time AS fr_icope_chair_stands_time,
     dc.well AS dc_well,
     dc.msk AS dc_msk,
     dc.cvs AS dc_cvs,
@@ -145,16 +138,11 @@ def export_patient_data():
     dc.referral_needed AS dc_referral_needed,
     dc.referral_loc AS dc_referral_loc,
     dc.remarks AS dc_remarks,
-    p.pain_stiffness_day AS p_pain_stiffness_day,
-    p.pain_stiffness_night AS p_pain_stiffness_night,
-    p.symptoms_interfere_tasks AS p_symptoms_interfere_tasks,
-    p.symptoms_change AS p_symptoms_change,
-    p.symptoms_need_help AS p_symptoms_need_help,
-    p.trouble_sleep_symptoms AS p_trouble_sleep_symptoms,
-    p.how_much_fatigue AS p_how_much_fatigue,
-    p.anxious_low_mood AS p_anxious_low_mood,
-    p.medication_manage_symptoms AS p_medication_manage_symptoms,
-    NULL AS a_photo
+    p.subjective_assessment AS p_subjective_assessment,
+    p.pain_scale AS p_pain_scale,
+    p.objective_assessment AS p_objective_assessment,
+    p.intervention AS p_intervention,
+    p.evaluation AS p_evaluation
     FROM admin a
     LEFT JOIN pastmedicalhistory pmh ON a.id = pmh.id AND a.vid = pmh.vid
     LEFT JOIN socialhistory sh ON a.id = sh.id AND a.vid = sh.vid
@@ -185,10 +173,106 @@ def export_patient_data():
         del os.environ["PGPASSWORD"]  # Remove sensitive data
 
 
+# Function to export current drug stock inventory
+def export_drug_stock():
+    """
+    Export current drug stock inventory.
+    Format: One row per batch containing:
+    - Drug fields (ATC code, generic name, brand name, etc.)
+    - Batch fields (batch number, expiry date, supplier)
+    - Location/quantity pairs (up to 10 pairs: location_1, quantity_1, location_2, quantity_2, ...)
+    """
+    # Get the script's directory and define the backups folder
+    script_dir = Path(__file__).resolve().parent
+    backups_dir = script_dir / "backups"
+    backups_dir.mkdir(exist_ok=True)
+
+    # Generate a timestamped filename
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_path = backups_dir / f"{timestamp}_drug_stock.csv"
+
+    # PostgreSQL export query for drug stock inventory
+    # Structure: One row per batch with drug fields + batch fields + location/quantity pairs
+    query = f"""COPY (
+    SELECT 
+        -- Drug fields
+        d.drug_code AS drug_code,
+        d.generic_name AS generic_name,
+        d.brand_name AS brand_name,
+        d.dosage_form_code AS dosage_form_code,
+        d.route_code AS route_code,
+        d.strength_num AS strength_num,
+        d.strength_unit_num AS strength_unit_num,
+        d.strength_den AS strength_den,
+        d.strength_unit_den AS strength_unit_den,
+        d.dispense_unit AS dispense_unit,
+        -- Batch fields
+        db.batch_number AS batch_number,
+        db.expiry_date AS expiry_date,
+        db.supplier AS supplier,
+        -- Location/quantity pairs (up to 10 pairs)
+        MAX(CASE WHEN bl_rn = 1 THEN bl.location END) AS location_1,
+        MAX(CASE WHEN bl_rn = 1 THEN bl.quantity END) AS quantity_1,
+        MAX(CASE WHEN bl_rn = 2 THEN bl.location END) AS location_2,
+        MAX(CASE WHEN bl_rn = 2 THEN bl.quantity END) AS quantity_2,
+        MAX(CASE WHEN bl_rn = 3 THEN bl.location END) AS location_3,
+        MAX(CASE WHEN bl_rn = 3 THEN bl.quantity END) AS quantity_3,
+        MAX(CASE WHEN bl_rn = 4 THEN bl.location END) AS location_4,
+        MAX(CASE WHEN bl_rn = 4 THEN bl.quantity END) AS quantity_4,
+        MAX(CASE WHEN bl_rn = 5 THEN bl.location END) AS location_5,
+        MAX(CASE WHEN bl_rn = 5 THEN bl.quantity END) AS quantity_5,
+        MAX(CASE WHEN bl_rn = 6 THEN bl.location END) AS location_6,
+        MAX(CASE WHEN bl_rn = 6 THEN bl.quantity END) AS quantity_6,
+        MAX(CASE WHEN bl_rn = 7 THEN bl.location END) AS location_7,
+        MAX(CASE WHEN bl_rn = 7 THEN bl.quantity END) AS quantity_7,
+        MAX(CASE WHEN bl_rn = 8 THEN bl.location END) AS location_8,
+        MAX(CASE WHEN bl_rn = 8 THEN bl.quantity END) AS quantity_8,
+        MAX(CASE WHEN bl_rn = 9 THEN bl.location END) AS location_9,
+        MAX(CASE WHEN bl_rn = 9 THEN bl.quantity END) AS quantity_9,
+        MAX(CASE WHEN bl_rn = 10 THEN bl.location END) AS location_10,
+        MAX(CASE WHEN bl_rn = 10 THEN bl.quantity END) AS quantity_10
+    FROM drugs d
+    JOIN drug_batches db ON d.id = db.drug_id
+    JOIN (
+        SELECT 
+            bl.id,
+            bl.batch_id,
+            bl.location,
+            bl.quantity,
+            ROW_NUMBER() OVER (PARTITION BY bl.batch_id ORDER BY bl.id) AS bl_rn
+        FROM batch_locations bl
+        WHERE bl.quantity > 0
+    ) bl ON db.id = bl.batch_id
+    WHERE d.is_active = TRUE AND bl.quantity > 0
+    GROUP BY d.id, d.drug_code, d.generic_name, d.brand_name, d.dosage_form_code, d.route_code,
+             d.strength_num, d.strength_unit_num, d.strength_den, d.strength_unit_den, d.dispense_unit,
+             db.id, db.batch_number, db.expiry_date, db.supplier
+    ORDER BY d.id, db.batch_number
+    ) TO STDOUT WITH CSV HEADER;
+    """
+    # Set environment variables for password authentication
+    os.environ["PGPASSWORD"] = PGPASSWORD
+
+    try:
+        # Execute the psql command
+        with open(output_path, "w") as output_file:
+            subprocess.run(
+                ["psql", "-h", PGHOST, "-U", PGUSER, "-d", PGDATABASE, "-c", query],
+                stdout=output_file,
+                check=True,
+            )
+        print(f"Drug stock inventory exported successfully to {output_path}")
+    except subprocess.CalledProcessError as e:
+        print(f"Error during drug stock export: {e}")
+    finally:
+        del os.environ["PGPASSWORD"]  # Remove sensitive data
+
+
 # Schedule the task to run every minute
 schedule.every(1).minutes.do(export_patient_data)
+schedule.every(1).minutes.do(export_drug_stock)
 
-print("Scheduled data export task. Running every minute...")
+print("Scheduled data export tasks. Running every minute...")
 while True:
     schedule.run_pending()
     time.sleep(1)

@@ -8,19 +8,19 @@ import csv
 
 # Database to download backups from
 DATABASE = {
-    "database_name": "patients",
+    "database_name": "sothea",
     "host_name": "localhost",
-    "user_name": "jieqiboh",
-    "password": "postgres",
+    "user_name": "postgres",
+    "password": "postgres123",
     "port_number": "5432"
 }
 
 # The database on this machine
 CURRENT_DATABASE = {
-    "database_name": "patients",
+    "database_name": "sothea",
     "host_name": "localhost",
-    "user_name": "jieqiboh",
-    "password": "postgres",
+    "user_name": "postgres",
+    "password": "postgres123",
     "port_number": "5432"
 }
 
@@ -84,6 +84,30 @@ class DataType(Enum):
             formula2="9999.9",
             showErrorMessage=True,
             error="Entry must be a number between -9999.9 and 9999.9",
+            errorTitle="Invalid Entry",
+        ),
+    )
+    NUMERIC_10_2 = (
+        "NUMERIC(10, 2)",
+        DataValidation(
+            type="decimal",
+            operator="between",
+            formula1="-99999999.99",
+            formula2="99999999.99",
+            showErrorMessage=True,
+            error="Entry must be a number between -99999999.99 and 99999999.99",
+            errorTitle="Invalid Entry",
+        ),
+    )
+    NUMERIC_6_2 = (
+        "NUMERIC(6, 2)",
+        DataValidation(
+            type="decimal",
+            operator="between",
+            formula1="-9999.99",
+            formula2="9999.99",
+            showErrorMessage=True,
+            error="Entry must be a number between -9999.99 and 9999.99",
             errorTitle="Invalid Entry",
         ),
     )
@@ -183,8 +207,7 @@ class Types:
 
         for category in self.categories:
             csv_sql_map[category.name] = {}
-            csv_sql_map[category.name]["id"] = "id"  # Hardcoded id and vid
-            csv_sql_map[category.name]["vid"] = "vid"  # Hardcoded id and vid
+            csv_sql_map[category.name]["id"] = "id"  # Hardcoded id (vid is auto-generated, not in CSV)
             for field in category.fields:
                 # Get the sql name and csv name for each field to generate the map
                 csv_sql_map[category.name][field.csv_name] = field.sql_name
